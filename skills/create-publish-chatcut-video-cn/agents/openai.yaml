@@ -1,0 +1,4 @@
+interface:
+  display_name: "ChatCut 视频制作与双平台发布"
+  short_description: "制作 9:16 ChatCut 成片并发布到抖音和小红书"
+  default_prompt: "使用 $create-publish-chatcut-video-cn 把当前选题做成完整视频，导出后发布到抖音和小红书。"
