@@ -1,0 +1,4 @@
+interface:
+  display_name: "Evidence-First Obsidian Memory"
+  short_description: "Turn vault inbox material into reviewable memory candidates."
+  default_prompt: "Use $organize-obsidian-memory to turn the selected Obsidian inbox files into reviewable candidate memories."
