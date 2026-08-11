@@ -1,77 +1,114 @@
 # Aliang AI Skills
 
-这里开源我在真实内容生产中使用的 Codex Skills。第一项是一个以视频制作为主、发布为收尾的中文短视频工作流：在 ChatCut 中完成可编辑视频，导出并检查本地 MP4，再按用户授权发布到抖音和小红书。
+Open-source Codex Skills extracted from real Chinese creator and knowledge-work
+flows. Each Skill has an explicit scope, a verification step, and boundaries
+for actions that could affect accounts, content, or private data.
 
-## 已开源的 Skill
+## Included Skills
 
-### `create-publish-chatcut-video-cn`
+### create-publish-chatcut-video-cn
 
-适合以下任务：
+Create or continue an editable Chinese short-form video in ChatCut. The
+workflow covers script shaping, narration, Motion Graphics, captions, visual
+and audio checks, export, and only then an explicitly authorized Douyin or
+Xiaohongshu publishing step.
 
-- 继续已有 ChatCut 项目，避免重复生成素材和浪费积分。
-- 把中文口播做成 9:16 课件式 Motion Graphics 视频。
-- 生成自然中文配音、逐句字幕、低音量背景音乐并完成视听检查。
-- 导出本地 MP4，并在明确授权后发布到抖音和小红书。
+Use it for:
 
-它会优先复用现有项目资产，把配音作为时间轴主线，检查黑帧、断字、溢出、遮挡、旧配音误用和音量问题。发布阶段会先查重，再分别适配两个平台的标题和正文。
+- Continuing an existing ChatCut project without regenerating assets.
+- Producing a 9:16 Chinese talking-head or course-style Motion Graphics video.
+- Exporting a verified local MP4.
+- Publishing only after the current request explicitly authorizes it.
 
-## 前置条件
+Prerequisites:
 
-- 已安装并登录 ChatCut Codex 插件。
-- 发布时，Chrome 中已登录目标抖音和小红书账号。
-- 本机有 `ffprobe`，或在 macOS 上可使用系统 `mdls`，用于导出文件预检。
-- 发布是外部操作，必须由当前请求明确授权；Skill 不会把“做视频”自动扩大成“发布视频”。
+- ChatCut and its Codex plugin are installed and signed in.
+- The target platform account is signed in only when publishing is requested.
+- ffprobe or macOS mdls is available for export preflight.
 
-## 安装
+### organize-obsidian-memory
 
-```bash
+Turn Markdown material in an Obsidian inbox into source-linked candidate memory
+notes. It uses a candidate-only workflow: every generated note stays
+reviewable, retains its source files, and never becomes active memory without
+human approval.
+
+Use it for:
+
+- Organizing an Obsidian inbox of notes, chat exports, research fragments, and
+  ideas.
+- Creating or deduplicating candidate memories with evidence and uncertainty.
+- Building a candidate index and validating a vault's memory contract.
+
+It does not read arbitrary folders, rewrite raw source material, or retain
+credentials, customer data, or unnecessary private chat content.
+
+## Install
+
+Clone the repository, then copy the Skill folders into Codex's user Skill
+directory:
+
+~~~
 git clone https://github.com/xxxxllxx/aliang-ai-skills.git
-mkdir -p ~/.codex/skills
-cp -R aliang-ai-skills/skills/create-publish-chatcut-video-cn ~/.codex/skills/
-```
+mkdir -p "$HOME/.agents/skills"
+cp -R aliang-ai-skills/skills/create-publish-chatcut-video-cn "$HOME/.agents/skills/"
+cp -R aliang-ai-skills/skills/organize-obsidian-memory "$HOME/.agents/skills/"
+~~~
 
-重新打开 Codex 后，可以这样调用：
+Restart Codex if the Skills do not appear immediately. Invoke them explicitly:
 
-```text
-使用 $create-publish-chatcut-video-cn 把当前选题做成完整视频，导出后发布到抖音和小红书。
-```
+~~~
+$create-publish-chatcut-video-cn
+$organize-obsidian-memory
+~~~
 
-也可以只要求制作或导出，Skill 会按当前请求缩小范围。
+## Demo Vault
 
-## 默认制作规格
+The fully synthetic example at
+examples/obsidian-evidence-memory-demo/ shows the candidate-only Obsidian
+contract, including a raw note, a source-linked candidate, policies, template,
+index builder, and validator.
 
-- 画布：9:16，1080 × 1920，30 fps。
-- 时长：通常 60–120 秒，当前请求优先。
-- 视觉：课件式 MG 图解，强调漏斗、对比、表格、清单和聊天示例。
-- 配音：默认推荐豆包 `yunzhou`（云舟），自然、克制、生活化。
-- 音轨：人声 A1，背景音乐 A2，结尾 1 秒淡出。
-- 字幕：简体中文逐句字幕，白字深色描边，底部安全区。
+Run its checks from the demo vault root:
 
-## 仓库结构
+~~~
+python3 scripts/validate_vault.py
+python3 scripts/build_indexes.py
+~~~
 
-```text
-skills/
-└── create-publish-chatcut-video-cn/
-    ├── SKILL.md
-    ├── agents/openai.yaml
-    ├── references/
-    │   ├── production-defaults.md
-    │   └── platform-publishing.md
-    └── scripts/check_video.py
-```
+## Local Verification
 
-## 隐私与安全
+Before publishing a release, run:
 
-公开版不包含个人电脑路径、平台账号、令牌、客户数据或项目素材。平台登录、验证码和发布权限仍由使用者自己的环境控制。请不要把 Cookie、访问令牌或私有素材提交到仓库。
+~~~
+python3 scripts/check_public_release.py
+git diff --check
+git status --short
+~~~
 
-## 贡献
+The release check looks for missing public artifacts, unfinished placeholders,
+obvious local paths, and common secret patterns. It is a guardrail, not a
+substitute for manually reviewing the diff.
 
-欢迎提交 Issue 或 Pull Request，尤其是：
+## Continuous Validation
 
-- 更自然的中文配音参数和试听判断方法。
-- 更稳的 ChatCut 时间轴、字幕和导出检查。
-- 抖音、小红书发布页面变化后的兼容改进。
+GitHub Actions runs the public-release check and validates the synthetic
+Obsidian vault on every push and pull request. The generated demo index must
+remain reproducible, so a workflow fails if rebuilding it changes a tracked
+file.
 
-## 许可证
+## Privacy and Safety
+
+Do not commit account cookies, API keys, private conversations, client
+materials, source media, or local computer paths. Do not treat an AI summary as
+evidence. Do not publish a video, update an account, or promote a memory state
+without the user's current authorization.
+
+## Contributions
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Issues and pull requests are welcome
+for reproducible examples, safer validation, and compatibility improvements.
+
+## License
 
 [MIT](LICENSE)
